@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <meta name="description" content="Small, unexpected ideas for making an ordinary day feel like yours again.">
+  <title>Elsewhere — a pocket-sized change of scene</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f2eb;
+      --ink: #23221f;
+      --muted: #76736c;
+      --line: #dedbd2;
+      --plum: #342541;
+      --plum-light: #4a3859;
+      --lime: #d3f36b;
+      --coral: #ff886e;
+      --white: #fffefa;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 4%, rgba(255, 213, 173, .35), transparent 25rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
+    .topbar {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(35, 34, 31, .12);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--plum);
+      color: var(--lime);
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+    .top-note {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 300px;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: center;
+      overflow: hidden;
+      padding: 46px 8.5% 42px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 17px;
+      color: #777168;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 21px;
+      height: 1px;
+      background: var(--coral);
+      content: "";
+    }
+    h1 {
+      max-width: 550px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(42px, 5.3vw, 66px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .99;
+    }
+    h1 em { color: #8d5b6b; font-weight: 400; }
+    .hero-copy {
+      max-width: 380px;
+      margin: 19px 0 0;
+      color: #69665f;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    .orbit {
+      position: relative;
+      width: 250px;
+      height: 230px;
+      justify-self: center;
+    }
+    .orbit-ring {
+      position: absolute;
+      top: 5px;
+      left: 18px;
+      width: 220px;
+      height: 220px;
+      border: 1px solid rgba(75, 58, 86, .25);
+      border-radius: 50%;
+      transform: rotate(-24deg) scaleY(.66);
+    }
+    .orbit-ring::after {
+      position: absolute;
+      inset: -24px;
+      border: 1px solid rgba(75, 58, 86, .14);
+      border-radius: 50%;
+      content: "";
+    }
+    .orbit-sun {
+      position: absolute;
+      top: 35px;
+      left: 61px;
+      display: grid;
+      width: 134px;
+      height: 134px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f8b58c, #e9766e);
+      box-shadow: 0 20px 50px rgba(153, 82, 77, .2);
+      color: #fff3e7;
+      font-family: var(--serif);
+      font-size: 61px;
+      line-height: 1;
+    }
+    .orbit-dot {
+      position: absolute;
+      top: 145px;
+      left: 23px;
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: var(--plum);
+      box-shadow: 0 0 0 7px var(--paper);
+    }
+    .orbit-spark {
+      position: absolute;
+      top: 18px;
+      right: 12px;
+      color: #9c7d9e;
+      font-size: 28px;
+    }
+    .orbit-caption {
+      position: absolute;
+      right: 0;
+      bottom: 5px;
+      color: #88837a;
+      font-family: var(--serif);
+      font-size: 13px;
+      font-style: italic;
+      transform: rotate(-7deg);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      align-items: start;
+      gap: 24px;
+      padding: 10px 0 60px;
+    }
+    .discovery { min-width: 0; }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 0 13px;
+    }
+    .invitation-heading { margin-top: 31px; }
+    .section-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -.025em;
+    }
+    .step {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .mood-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .mood-option { position: relative; }
+    .mood-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .mood-option label {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid #d9d5cb;
+      border-radius: 999px;
+      background: rgba(255, 254, 250, .55);
+      color: #5f5b54;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background .2s, color .2s, border-color .2s, transform .2s;
+    }
+    .mood-option label:hover { transform: translateY(-1px); }
+    .mood-option input:checked + label {
+      border-color: var(--plum);
+      background: var(--plum);
+      color: white;
+    }
+    .mood-option input:focus-visible + label {
+      outline: 3px solid #e8a398;
+      outline-offset: 3px;
+    }
+    .mood-icon { color: #c57868; font-size: 14px; }
+    .mood-option input:checked + label .mood-icon { color: var(--lime); }
+
+    .idea-card {
+      position: relative;
+      min-height: 355px;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(130, 93, 147, .45), transparent 42%),
+        linear-gradient(130deg, #352640, #292135 78%);
+      box-shadow: 0 18px 38px rgba(43, 35, 48, .13);
+      color: #fffaf0;
+    }
+    .idea-card::before, .idea-card::after {
+      position: absolute;
+      border: 1px solid rgba(221, 243, 163, .14);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .idea-card::before { top: -105px; right: -14px; width: 300px; height: 300px; }
+    .idea-card::after { top: -71px; right: 20px; width: 230px; height: 230px; }
+    .idea-topline {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 25px 28px 0;
+      color: #d6cadb;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .idea-number { color: #c6bbcb; font-variant-numeric: tabular-nums; }
+    .idea-content {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      padding: 49px 35px 31px;
+    }
+    .idea-category {
+      margin: 0 0 14px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .idea-content h3 {
+      max-width: 530px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(33px, 4vw, 48px);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.04;
+    }
+    .idea-description {
+      max-width: 470px;
+      margin: 17px 0 0;
+      color: #d4ced9;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    .idea-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 26px;
+    }
+    .idea-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-chip {
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 250, 240, .2);
+      border-radius: 999px;
+      color: #e7e0e9;
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+    .save-button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #292a20;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+      transition: transform .18s, background .18s;
+    }
+    .save-button:hover { transform: translateY(-2px); background: #e0ff8d; }
+    .saved-label { color: var(--lime); font-size: 11px; font-weight: 700; }
+    .card-symbol {
+      position: absolute;
+      right: 35px;
+      bottom: 55px;
+      color: rgba(211, 243, 107, .16);
+      font-family: var(--serif);
+      font-size: 126px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .discover-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 17px;
+    }
+    .discover-hint { color: var(--muted); font-size: 11px; }
+    .discover-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 10px;
+      padding: 0 17px;
+      border: 1px solid #c9c4b8;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+      transition: border-color .18s, background .18s, transform .18s;
+    }
+    .discover-button:hover { transform: translateY(-2px); border-color: var(--plum); background: #fffefa; }
+    .discover-button span { color: #9b677b; font-size: 16px; }
+
+    .pocket {
+      padding: 22px 21px 17px;
+      border: 1px solid rgba(35, 34, 31, .1);
+      border-radius: 8px;
+      background: rgba(255, 254, 250, .72);
+    }
+    .pocket-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pocket-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: -.025em;
+    }
+    .pocket-count {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: #eeece4;
+      color: #655e55;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .pocket-empty {
+      padding: 22px 0 17px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .saved-list { margin: 0; padding: 0; list-style: none; }
+    .saved-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .saved-item:last-child { border-bottom: 0; }
+    .saved-item a {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    .saved-item a:hover { color: #8d5b6b; }
+    .saved-mood {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .remove-button {
+      padding: 3px 0 3px 5px;
+      border: 0;
+      background: transparent;
+      color: #8c867c;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .remove-button:hover { color: #a34845; }
+    .flash {
+      margin: 0 0 12px;
+      color: #4c6c23;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .footnote {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: #89847b;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 0 28px;
+      border-top: 1px solid rgba(35, 34, 31, .12);
+      color: #8b867d;
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 36px, 560px); }
+      .topbar { height: 70px; }
+      .top-note { max-width: 135px; text-align: right; line-height: 1.5; }
+      .hero { min-height: auto; grid-template-columns: 1fr; padding: 43px 3px 22px; }
+      h1 { max-width: 490px; font-size: clamp(46px, 11vw, 62px); }
+      .hero-copy { max-width: 430px; margin-top: 14px; }
+      .orbit { position: absolute; top: 32px; right: -88px; width: 160px; height: 150px; opacity: .48; transform: scale(.64); transform-origin: top left; }
+      .hero > div:first-child { position: relative; z-index: 1; }
+      .workspace { grid-template-columns: 1fr; gap: 23px; padding-top: 12px; }
+      .pocket { padding: 18px 19px 15px; }
+      .pocket-empty { padding-bottom: 4px; }
+      .footnote { margin-top: 3px; }
+    }
+    @media (max-width: 460px) {
+      .page { width: calc(100% - 30px); }
+      .top-note { max-width: 120px; font-size: 8px; }
+      .hero { padding-top: 37px; }
+      .hero-copy { max-width: 300px; font-size: 13px; }
+      .orbit { top: 62px; right: -104px; opacity: .34; }
+      .section-heading { align-items: center; }
+      .step { font-size: 8px; }
+      .mood-picker { gap: 6px; }
+      .mood-option label { min-height: 36px; gap: 6px; padding: 0 10px; font-size: 10px; }
+      .idea-card { min-height: 390px; }
+      .idea-topline { padding: 21px 20px 0; font-size: 8px; }
+      .idea-content { padding: 46px 22px 24px; }
+      .idea-content h3 { max-width: 290px; font-size: 39px; }
+      .idea-description { font-size: 12px; }
+      .idea-footer { align-items: flex-start; flex-direction: column; }
+      .card-symbol { right: 21px; bottom: 66px; font-size: 90px; }
+      .discover-row { align-items: flex-start; flex-direction: column; }
+      .footer { gap: 12px; font-size: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Elsewhere home">
+        <span class="brand-mark" aria-hidden="true">✳</span> ELSEWHERE
+      </a>
+      <span class="top-note">Small plans. Big plot twists.</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">A pocket-sized change of scene</p>
+          <h1 id="page-title">Get a little <em>wonderfully</em> lost.</h1>
+          <p class="hero-copy">A tiny detour from your usual day. No itinerary, no pressure — just one good idea and wherever it takes you.</p>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <div class="orbit-ring"></div>
+          <div class="orbit-sun">✳</div>
+          <div class="orbit-dot"></div>
+          <div class="orbit-spark">✦</div>
+          <div class="orbit-caption">somewhere new-ish</div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="discovery" aria-labelledby="discovery-title">
+          <div class="section-heading">
+            <h2 id="discovery-title">What sounds like you, right now?</h2>
+            <span class="step">01 / SET A MOOD</span>
+          </div>
+
+          <form action="{{ url_for('discover') }}" method="post">
+            <div class="mood-picker" role="radiogroup" aria-label="Choose a mood">
+              {% for key, mood in moods.items() %}
+                <span class="mood-option">
+                  <input id="mood-{{ key }}" name="mood" type="radio" value="{{ key }}" {% if selected_mood == key %}checked{% endif %}>
+                  <label for="mood-{{ key }}"><span class="mood-icon" aria-hidden="true">{{ mood.icon }}</span>{{ mood.label }}</label>
+                </span>
+              {% endfor %}
+            </div>
+            <button class="discover-button" type="submit">Find me a detour <span aria-hidden="true">↗</span></button>
+          </form>
+
+          <div class="section-heading invitation-heading">
+            <h2>Your invitation</h2>
+            <span class="step">02 / TAKE IT OR LEAVE IT</span>
+          </div>
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              {% for message in messages %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <article class="idea-card" aria-labelledby="idea-title">
+            <div class="idea-topline">
+              <span>A tiny adventure, just for today</span>
+              <span class="idea-number">NO. {{ "%02d"|format(idea.id) }}</span>
+            </div>
+            <div class="idea-content">
+              <p class="idea-category">{{ idea.category }}</p>
+              <h3 id="idea-title">{{ idea.title }}</h3>
+              <p class="idea-description">{{ idea.description }}</p>
+              <div class="idea-footer">
+                <div class="idea-meta">
+                  <span class="meta-chip">{{ idea.duration }}</span>
+                  <span class="meta-chip">{{ idea.place }}</span>
+                </div>
+                {% if idea.id in saved_ids %}
+                  <span class="saved-label" role="status">✓ Tucked into your pocket</span>
+                {% else %}
+                  <form action="{{ url_for('save_idea', idea_id=idea.id) }}" method="post">
+                    <button class="save-button" type="submit"><span aria-hidden="true">＋</span> Keep this one</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+            <span class="card-symbol" aria-hidden="true">{{ idea.symbol }}</span>
+          </article>
+          <div class="discover-row">
+            <span class="discover-hint">Not quite your thing? The next one might be.</span>
+            <form action="{{ url_for('discover') }}" method="post">
+              <input type="hidden" name="mood" value="{{ selected_mood }}">
+              <button class="discover-button" type="submit">Surprise me again <span aria-hidden="true">⤾</span></button>
+            </form>
+          </div>
+        </section>
+
+        <aside class="pocket" aria-labelledby="pocket-title">
+          <div class="pocket-heading">
+            <h2 id="pocket-title">Your pocket</h2>
+            <span class="pocket-count" aria-label="{{ saved_ideas|length }} saved ideas">{{ saved_ideas|length }}</span>
+          </div>
+          {% if saved_ideas %}
+            <ul class="saved-list">
+              {% for saved in saved_ideas %}
+                <li class="saved-item">
+                  <a href="{{ url_for('index', mood=saved.mood, idea=saved.id) }}">
+                    {{ saved.title }}
+                    <span class="saved-mood">{{ moods[saved.mood].label }} · {{ saved.duration }}</span>
+                  </a>
+                  <form action="{{ url_for('remove_idea', idea_id=saved.id) }}" method="post">
+                    <button class="remove-button" type="submit" aria-label="Remove {{ saved.title }}">×</button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="pocket-empty">Keep the little ideas you want to come back to. They’ll be right here when you need a nudge.</p>
+          {% endif %}
+          <p class="footnote">No productivity hacks. No perfect version of you. Just a few more chances to notice your own day.</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Elsewhere, for a little while</span>
+      <span>Made for the in-between moments</span>
+    </footer>
+  </div>
+</body>
+</html>
