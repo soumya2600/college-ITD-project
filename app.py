@@ -34,7 +34,7 @@ HTML_TEMPLATE = """
     <meta charset="UTF-8">
     <title>Flask Calculator</title>
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; margin-top: 50px; background: #f4f4f9; }
+        body { font-family: sans-serif; display: flex; justify-content: center; margin-top: 50px; background: #f4f4f5; }
         .calc { background: #222; padding: 20px; border-radius: 10px; width: 260px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         input { width: 100%; height: 50px; font-size: 1.5em; text-align: right; margin-bottom: 15px; padding: 5px; box-sizing: border-box; border: none; border-radius: 5px; }
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
