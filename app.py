@@ -1,209 +1,109 @@
-import os
-import random
-import sqlite3
-from pathlib import Path
+import ast
+import operator
+from flask import Flask, render_template_string, request
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+app = Flask(__name__)
 
-
-MOODS = {
-    "outside": {"label": "Get outside", "icon": "✳"},
-    "curious": {"label": "Get curious", "icon": "◎"},
-    "together": {"label": "Feel connected", "icon": "↗"},
+# Safe math operators
+OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.USub: operator.neg,
 }
 
-IDEAS = [
-    {
-        "id": 1,
-        "mood": "outside",
-        "category": "A change of scenery",
-        "title": "Take the long way to nowhere.",
-        "description": "Pick a direction you rarely walk. Follow it for 15 minutes, then stop somewhere new and notice one detail you would normally miss.",
-        "duration": "20 min",
-        "place": "Out in the world",
-        "symbol": "↗",
-    },
-    {
-        "id": 2,
-        "mood": "outside",
-        "category": "A tiny field study",
-        "title": "Find a pocket-sized wild.",
-        "description": "Look for one small thing growing where it shouldn’t: a crack in the pavement, a wall, a forgotten corner. Give it your full attention.",
-        "duration": "15 min",
-        "place": "Somewhere green",
-        "symbol": "❋",
-    },
-    {
-        "id": 3,
-        "mood": "outside",
-        "category": "Look up",
-        "title": "Go on a cloud safari.",
-        "description": "Find a patch of sky and give the clouds names based on what they look like. Stay until one changes shape.",
-        "duration": "10 min",
-        "place": "Under open sky",
-        "symbol": "☁",
-    },
-    {
-        "id": 4,
-        "mood": "curious",
-        "category": "A new perspective",
-        "title": "Borrow someone else’s eyes.",
-        "description": "At a bookshop or library, choose a book by a cover you’d normally walk past. Read just the first page. Let it take you somewhere.",
-        "duration": "15 min",
-        "place": "Bookshop or library",
-        "symbol": "⌘",
-    },
-    {
-        "id": 5,
-        "mood": "curious",
-        "category": "Museum of ordinary things",
-        "title": "Make an exhibit of one.",
-        "description": "Choose an everyday object nearby. Study its shape, marks, and history like it belongs in a museum. Give the exhibit a dramatic title.",
-        "duration": "10 min",
-        "place": "Right where you are",
-        "symbol": "◉",
-    },
-    {
-        "id": 6,
-        "mood": "curious",
-        "category": "A different frequency",
-        "title": "Listen to a place you know.",
-        "description": "Sit somewhere familiar for five minutes with your eyes closed. Count how many distinct sounds you can hear. Which one surprised you?",
-        "duration": "10 min",
-        "place": "Somewhere familiar",
-        "symbol": "♫",
-    },
-    {
-        "id": 7,
-        "mood": "together",
-        "category": "A message, but make it analog",
-        "title": "Send a postcard from today.",
-        "description": "Take a photo of a small moment from your day and send it to someone with one sentence about why it made you think of them.",
-        "duration": "5 min",
-        "place": "From wherever you are",
-        "symbol": "✳",
-    },
-    {
-        "id": 8,
-        "mood": "together",
-        "category": "Trade a little wonder",
-        "title": "Ask for someone’s tiny joy.",
-        "description": "Ask a friend what small, oddly specific thing has made them happy lately. Listen closely, then share yours.",
-        "duration": "10 min",
-        "place": "With someone you like",
-        "symbol": "♡",
-    },
-    {
-        "id": 9,
-        "mood": "together",
-        "category": "Make an ordinary day a story",
-        "title": "Build a two-person soundtrack.",
-        "description": "Trade one song each with someone. Listen at the same time and tell each other the scene you imagine the song belongs in.",
-        "duration": "15 min",
-        "place": "Together, anywhere",
-        "symbol": "♫",
-    },
-]
-IDEAS_BY_ID = {idea["id"]: idea for idea in IDEAS}
+def safe_eval(expr):
+    """Safely evaluate basic arithmetic expressions."""
+    def _eval(node):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        elif isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+            return OPERATORS[type(node.op)](_eval(node.left), _eval(node.right))
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:
+            return OPERATORS[type(node.op)](_eval(node.operand))
+        raise ValueError("Unsupported operation")
 
+    tree = ast.parse(expr, mode='eval')
+    return _eval(tree.body)
 
-def create_app(test_config=None):
-    app = Flask(__name__, instance_relative_config=True)
-    app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "local-development-key"),
-        DATABASE=str(Path(app.instance_path) / "elsewhere.sqlite3"),
-    )
-    if test_config:
-        app.config.update(test_config)
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Calculator</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; margin-top: 50px; background: #f4f4f9; }
+        .calc { background: #222; padding: 20px; border-radius: 10px; width: 260px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        input { width: 100%; height: 50px; font-size: 1.5em; text-align: right; margin-bottom: 15px; padding: 5px; box-sizing: border-box; border: none; border-radius: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { padding: 15px; font-size: 1.2em; border: none; border-radius: 5px; cursor: pointer; background: #444; color: white; }
+        button:hover { background: #555; }
+        .op { background: #f39c12; }
+        .op:hover { background: #e67e22; }
+        .eq { background: #27ae60; grid-column: span 2; }
+        .eq:hover { background: #2ecc71; }
+        .clr { background: #c0392b; grid-column: span 2; }
+        .clr:hover { background: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <form method="POST">
+            <input type="text" name="expression" id="display" value="{{ result }}" readonly>
+            <div class="grid">
+                <button type="button" class="clr" onclick="clearDisplay()">C</button>
+                <button type="button" class="op" onclick="append('/')">÷</button>
+                <button type="button" class="op" onclick="append('*')">×</button>
 
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+                <button type="button" onclick="append('7')">7</button>
+                <button type="button" onclick="append('8')">8</button>
+                <button type="button" onclick="append('9')">9</button>
+                <button type="button" class="op" onclick="append('-')">−</button>
 
-    def get_db():
-        if "db" not in g:
-            g.db = sqlite3.connect(app.config["DATABASE"])
-            g.db.row_factory = sqlite3.Row
-        return g.db
+                <button type="button" onclick="append('4')">4</button>
+                <button type="button" onclick="append('5')">5</button>
+                <button type="button" onclick="append('6')">6</button>
+                <button type="button" class="op" onclick="append('+')">+</button>
 
-    @app.teardown_appcontext
-    def close_db(_error=None):
-        db = g.pop("db", None)
-        if db is not None:
-            db.close()
+                <button type="button" onclick="append('1')">1</button>
+                <button type="button" onclick="append('2')">2</button>
+                <button type="button" onclick="append('3')">3</button>
+                <button type="button" onclick="append('.')">.</button>
 
-    with app.app_context():
-        get_db().execute(
-            """
-            CREATE TABLE IF NOT EXISTS saved_ideas (
-                idea_id INTEGER PRIMARY KEY,
-                saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            )
-            """
-        )
-        get_db().commit()
+                <button type="button" onclick="append('0')">0</button>
+                <button type="submit" class="eq">=</button>
+            </div>
+        </form>
+    </div>
 
-    @app.get("/")
-    def index():
-        requested_mood = request.args.get("mood", "curious")
-        mood = requested_mood if requested_mood in MOODS else "curious"
-        candidates = [idea for idea in IDEAS if idea["mood"] == mood]
-        requested_id = request.args.get("idea", type=int)
-        idea = IDEAS_BY_ID.get(requested_id) if requested_id else None
-        if idea is None or idea["mood"] != mood:
-            idea = random.choice(candidates)
+    <script>
+        const display = document.getElementById('display');
+        function append(val) {
+            if (display.value === 'Error') display.value = '';
+            display.value += val;
+        }
+        function clearDisplay() {
+            display.value = '';
+        }
+    </script>
+</body>
+</html>
+"""
 
-        saved_rows = get_db().execute(
-            "SELECT idea_id FROM saved_ideas ORDER BY saved_at DESC, idea_id DESC"
-        ).fetchall()
-        saved_ideas = [
-            IDEAS_BY_ID[row["idea_id"]]
-            for row in saved_rows
-            if row["idea_id"] in IDEAS_BY_ID
-        ]
-        saved_ids = {saved_idea["id"] for saved_idea in saved_ideas}
-
-        return render_template(
-            "index.html",
-            idea=idea,
-            moods=MOODS,
-            selected_mood=mood,
-            saved_ideas=saved_ideas,
-            saved_ids=saved_ids,
-        )
-
-    @app.post("/discover")
-    def discover():
-        mood = request.form.get("mood", "curious")
-        if mood not in MOODS:
-            mood = "curious"
-        idea = random.choice([item for item in IDEAS if item["mood"] == mood])
-        return redirect(url_for("index", mood=mood, idea=idea["id"]))
-
-    @app.post("/save/<int:idea_id>")
-    def save_idea(idea_id):
-        idea = IDEAS_BY_ID.get(idea_id)
-        if idea is None:
-            return "Idea not found", 404
-
-        db = get_db()
-        db.execute(
-            "INSERT OR IGNORE INTO saved_ideas (idea_id) VALUES (?)", (idea_id,)
-        )
-        db.commit()
-        flash("Saved to your pocket.")
-        return redirect(url_for("index", mood=idea["mood"], idea=idea_id))
-
-    @app.post("/remove/<int:idea_id>")
-    def remove_idea(idea_id):
-        db = get_db()
-        db.execute("DELETE FROM saved_ideas WHERE idea_id = ?", (idea_id,))
-        db.commit()
-        return redirect(url_for("index"))
-
-    return app
-
-
-app = create_app()
-
+@app.route("/", methods=["GET", "POST"])
+def index():
+    result = ""
+    if request.method == "POST":
+        expr = request.form.get("expression", "")
+        try:
+            res = safe_eval(expr)
+            # Format cleanly (remove trailing .0 for whole numbers)
+            result = int(res) if res == int(res) else round(res, 6)
+        except Exception:
+            result = "Error"
+    return render_template_string(HTML_TEMPLATE, result=result)
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)
